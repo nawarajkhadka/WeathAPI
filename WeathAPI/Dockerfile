@@ -2,6 +2,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 WORKDIR /app
 
+# Copy Directory.Packages.props first (for centralized package management)
+COPY Directory.Packages.props ./
+
 # Copy solution file and project files
 COPY *.sln ./
 COPY WeathAPI/*.csproj ./WeathAPI/
