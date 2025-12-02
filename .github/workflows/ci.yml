@@ -23,7 +23,18 @@ jobs:
       run: dotnet restore
 
     - name: Build solution
-      run: dotnet build --no-restore --configuration Release 
+      run: dotnet build --no-restore --configuration Release
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build Docker image
+      run: |
+        docker build -t weatherapi:${{ github.sha }} -f WeathAPI/Dockerfile .
+        docker build -t weatherapi:latest -f WeathAPI/Dockerfile .
+
+    - name: List Docker images
+      run: docker images weatherapi
 
     - name: Publish build artifacts
       uses: actions/upload-artifact@v4
