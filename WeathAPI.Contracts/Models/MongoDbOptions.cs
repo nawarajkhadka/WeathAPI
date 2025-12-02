@@ -1,0 +1,11 @@
+﻿namespace WeathAPI.Contracts.Models
+{   
+        public class MongoDbOptions
+        {
+            public const string SectionName = "MongoDbOptions";
+
+            public string ConnectionString { get; set; } = string.Empty;
+            public string DatabaseName { get; set; } = string.Empty;
+        }
+    
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MongoSharper" Version="1.0.25" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WeathAPI.Contracts\WeathAPI.Contracts.csproj" />
+    <ProjectReference Include="..\WeathAPI.Core\WeathAPI.Core.csproj" />
+    <ProjectReference Include="..\WeathAPI.Infra\WeathAPI.Infra.csproj" />
+  </ItemGroup>
+
+</Project>

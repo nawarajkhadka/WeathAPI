@@ -1,0 +1,6 @@
+@WeathAPI_HostAddress = http://localhost:5032
+
+GET {{WeathAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
