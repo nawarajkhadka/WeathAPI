@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: weatherapi-mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - weatherapi-network
+
+  weatherapi:
+    build:
+      context: .
+      dockerfile: WeathAPI/Dockerfile
+    container_name: weatherapi-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - MongoDB__ConnectionString=mongodb://mongodb:27017
+      - MongoDB__DatabaseName=WeatherAPI
+      - OpenWeatherMap__ApiKey=b06511832218d555a8ed68c03d4a9cc5
+    depends_on:
+      - mongodb
+    networks:
+      - weatherapi-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  weatherapi-network:
+    driver: bridge
