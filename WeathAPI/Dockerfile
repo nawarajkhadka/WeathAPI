@@ -13,12 +13,18 @@ COPY WeathAPI/*.csproj ./WeathAPI/
 COPY WeathAPI.Core/*.csproj ./WeathAPI.Core/
 COPY WeathAPI.Contracts/*.csproj ./WeathAPI.Contracts/
 COPY WeathAPI.Infra/*.csproj ./WeathAPI.Infra/
+COPY WeathAPI.UnitTests/*.csproj ./WeathAPI.UnitTests/
 
 # Restore with explicit package folder
 RUN dotnet restore --packages /root/.nuget/packages
 
-# Copy source and build
-COPY . ./
+# Copy source and build (excluding tests from final image)
+COPY WeathAPI/ ./WeathAPI/
+COPY WeathAPI.Core/ ./WeathAPI.Core/
+COPY WeathAPI.Contracts/ ./WeathAPI.Contracts/
+COPY WeathAPI.Infra/ ./WeathAPI.Infra/
+# Note: Not copying WeathAPI.UnitTests source files since we only need them for restore
+
 RUN dotnet publish WeathAPI/WeathAPI.csproj -c Release -o out
 
 # Runtime
