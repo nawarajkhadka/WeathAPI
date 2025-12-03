@@ -1,7 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
 using MongoNet;
 using WeathAPI.Contracts.Models;
 using WeathAPI.Core;
 using WeathAPI.Infra;
+using WeathAPI.Mappings;
 using WeathAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,13 +37,16 @@ builder.Services.AddScoped<IWeatherRepository, WeatherRepository>();
 builder.Services.AddScoped<IExternalWeatherService, ExternalWeatherService>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<WeatherMappingProfile>());
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// Enable Swagger in all environments (for demo/development purposes)
+app.UseSwagger();
+app.UseSwaggerUI(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "WeatherAPI v1");
+    c.RoutePrefix = string.Empty; // This makes Swagger UI available at root URL
+});
 
 app.UseHttpsRedirection();
 

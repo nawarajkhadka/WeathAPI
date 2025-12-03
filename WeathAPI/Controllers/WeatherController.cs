@@ -1,4 +1,6 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using WeathAPI.Contracts;
 using WeathAPI.Core;
 using WeathAPI.Models;
 
@@ -9,14 +11,16 @@ namespace WeathAPI.Controllers
     public class WeatherController : ControllerBase
     {
         private readonly IWeatherService _weatherService;
+        private readonly IMapper _mapper;
 
-        public WeatherController(IWeatherService weatherService)
+        public WeatherController(IWeatherService weatherService, IMapper mapper)
         {
             _weatherService = weatherService;
+            _mapper = mapper;
         }
 
         [HttpGet("search")]
-        public async Task<ActionResult<IEnumerable<WeatherData>>> SearchWeather(
+        public async Task<ActionResult<IEnumerable<WeatherResponse>>> SearchWeather(
             [FromQuery] string? q = null,
             [FromQuery] string? sortBy = null,
             [FromQuery] bool ascending = true)
@@ -24,7 +28,8 @@ namespace WeathAPI.Controllers
             try
             {
                 var results = await _weatherService.SearchWeatherAsync(q ?? string.Empty, sortBy, ascending);
-                return Ok(results);
+                var response = _mapper.Map<IEnumerable<WeatherResponse>>(results);
+                return Ok(response);
             }
             catch (Exception ex)
             {
@@ -33,7 +38,7 @@ namespace WeathAPI.Controllers
         }
 
         [HttpGet("details/{cityName}")]
-        public async Task<ActionResult<WeatherData>> GetWeatherDetails(
+        public async Task<ActionResult<WeatherResponse>> GetWeatherDetails(
             string cityName,
             [FromQuery] bool forceRefresh = false)
         {
@@ -51,7 +56,8 @@ namespace WeathAPI.Controllers
                     return NotFound($"Weather data not found for city: {cityName}");
                 }
 
-                return Ok(weatherData);
+                var response = _mapper.Map<WeatherResponse>(weatherData);
+                return Ok(response);
             }
             catch (Exception ex)
             {

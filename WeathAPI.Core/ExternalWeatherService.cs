@@ -24,9 +24,8 @@ namespace WeathAPI.Core
         public async Task<WeatherData?> FetchWeatherDataAsync(string cityName)
         {
             try
-            {
-                var url = $"{_openWeatherSettings.BaseUrl}?q={cityName}&appid={_openWeatherSettings.ApiKey}&units={_openWeatherSettings.Units}";
-                url = $"https://api.openweathermap.org/data/3.0/onecall?lat=33.44&lon=-94.04&exclude=hourly,daily&appid={_openWeatherSettings.ApiKey}";
+             {                
+                var url = $"https://api.openweathermap.org/data/2.5/weather?q={cityName}&appid={_openWeatherSettings.ApiKey}";
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(_openWeatherSettings.TimeoutSeconds));
                 var response = await _httpClient.GetAsync(url, cts.Token);
 
