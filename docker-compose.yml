@@ -25,7 +25,12 @@ services:
       - ASPNETCORE_URLS=http://+:8080
       - MongoDB__ConnectionString=mongodb://mongodb:27017
       - MongoDB__DatabaseName=WeatherAPI
-      - OpenWeatherMap__ApiKey=b06511832218d555a8ed68c03d4a9cc5
+      - OpenWeatherMap__ApiKey=
+      - AzureAd__Instance=
+      - AzureAd__TenantId=
+      - AzureAd__ClientId=
+      - AzureAd__ClientSecret=
+      - AzureAd__Audience=
     depends_on:
       - mongodb
     networks:
