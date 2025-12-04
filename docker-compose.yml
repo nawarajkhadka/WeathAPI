@@ -21,16 +21,16 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:8080
-      - MongoDB__ConnectionString=mongodb://mongodb:27017
-      - MongoDB__DatabaseName=WeatherAPI
-      - OpenWeatherMap__ApiKey=
-      - AzureAd__Instance=
-      - AzureAd__TenantId=
-      - AzureAd__ClientId=
-      - AzureAd__ClientSecret=
-      - AzureAd__Audience=
+    - ASPNETCORE_ENVIRONMENT=Development
+    - ASPNETCORE_URLS=http://+:8080
+    - MongoDB__ConnectionString=mongodb://mongodb:27017
+    - MongoDB__DatabaseName=WeatherAPI
+    - OpenWeatherMap__ApiKey=b06511832218d555a8ed68c03d4a9cc5
+    - AzureAd__Instance=https://login.microsoftonline.com/
+    - AzureAd__TenantId=573cc372-af61-4dc7-8ded-d4baf13a1339
+    - AzureAd__ClientId=75c3d313-2383-4104-bd28-c0f74f9283ab
+    - AzureAd__ClientSecret=ImP8Q~fmuIzD1Jd_ruQGXaEiWROrr2s1ZsPS3bal
+    - AzureAd__Audience=api://75c3d313-2383-4104-bd28-c0f74f9283ab
     depends_on:
       - mongodb
     networks:
