@@ -1,12 +1,11 @@
 using WeathAPI.Contracts.Models;
 using WeathAPI.Core;
 using WeathAPI.Infra;
-using WeathAPI.Mappings;
 using WeathAPI.Models;
-using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -123,7 +122,9 @@ builder.Services.AddHttpClient<IExternalWeatherService, ExternalWeatherService>(
 builder.Services.AddScoped<IWeatherRepository, WeatherRepository>();
 builder.Services.AddScoped<IExternalWeatherService, ExternalWeatherService>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
-builder.Services.AddAutoMapper(typeof(WeatherMappingProfile).Assembly);
+
+
+
 builder.Services.AddDatabaseInitializer();
 
 var app = builder.Build();
@@ -133,7 +134,7 @@ app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "WeatherAPI v1");
-    c.RoutePrefix = "weathapi"; // Changed from empty string to "weathapi"
+    c.RoutePrefix = "weathapi";
 
     // Configure OAuth2 for Swagger UI
     var azureAdConfig = configuration.GetSection("AzureAd");
@@ -144,8 +145,6 @@ app.UseSwaggerUI(c =>
     c.OAuthUsePkce();
     c.OAuthScopeSeparator(" ");
 });
-
-// Add redirects BEFORE MapControllers
 
 app.MapGet("/swagger/index.html", () => Results.Redirect("/weathapi")).ExcludeFromDescription();
 

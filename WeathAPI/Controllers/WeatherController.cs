@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WeathAPI.Contracts;
@@ -9,9 +8,6 @@ using System.Net.Mime;
 
 namespace WeathAPI.Controllers
 {
-    /// <summary>
-    /// Weather API controller for retrieving weather information from various cities worldwide
-    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
@@ -20,15 +16,35 @@ namespace WeathAPI.Controllers
     public class WeatherController : ControllerBase
     {
         private readonly IWeatherService _weatherService;
-        private readonly IMapper _mapper;
 
-        public WeatherController(IWeatherService weatherService, IMapper mapper)
+        public WeatherController(IWeatherService weatherService)
         {
             _weatherService = weatherService;
-            _mapper = mapper;
         }
 
-       
+        private static WeatherResponse MapToWeatherResponse(WeatherData weatherData)
+        {
+            return new WeatherResponse
+            {
+                CityName = weatherData.CityName,
+                Country = weatherData.Country,
+                Temperature = weatherData.Temperature,
+                FeelsLike = weatherData.FeelsLike,
+                Description = weatherData.Description,
+                MainWeather = weatherData.MainWeather,
+                Humidity = weatherData.Humidity,
+                Pressure = weatherData.Pressure,
+                WindSpeed = weatherData.WindSpeed,
+                WindDirection = weatherData.WindDirection,
+                LastUpdated = weatherData.LastUpdated
+            };
+        }
+
+        private static IEnumerable<WeatherResponse> MapToWeatherResponseList(IEnumerable<WeatherData> weatherDataList)
+        {
+            return weatherDataList.Select(MapToWeatherResponse);
+        }
+
         [HttpGet("search")]
         [SwaggerOperation(
             Summary = "Search weather data across cities",
@@ -77,7 +93,8 @@ namespace WeathAPI.Controllers
                     sortByString,
                     request.Ascending);
 
-                var response = _mapper.Map<IEnumerable<WeatherResponse>>(results);
+                // Use custom mapping function instead of AutoMapper
+                var response = MapToWeatherResponseList(results);
 
                 // Add response headers for additional metadata
                 Response.Headers.Add("X-Total-Count", results.Count().ToString());
@@ -105,8 +122,6 @@ namespace WeathAPI.Controllers
                 });
             }
         }
-
-      
         [HttpGet("details/{cityName}")]
         [SwaggerOperation(
             Summary = "Get weather details for a specific city",
@@ -176,7 +191,8 @@ namespace WeathAPI.Controllers
                     });
                 }
 
-                var response = _mapper.Map<WeatherResponse>(weatherData);
+                // Use custom mapping function instead of AutoMapper
+                var response = MapToWeatherResponse(weatherData);
 
                 // Add response headers with metadata
                 Response.Headers.Add("X-Data-Source", forceRefresh ? "external-api" : "cache");
