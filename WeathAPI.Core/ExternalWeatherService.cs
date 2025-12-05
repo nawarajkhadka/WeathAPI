@@ -25,7 +25,7 @@ namespace WeathAPI.Core
         {
             try
              {                
-                var url = $"https://api.openweathermap.org/data/2.5/weather?q={cityName}&appid={_openWeatherSettings.ApiKey}";
+                var url = $"{_openWeatherSettings.BaseUrl}?q={cityName}&appid={_openWeatherSettings.ApiKey}";
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(_openWeatherSettings.TimeoutSeconds));
                 var response = await _httpClient.GetAsync(url, cts.Token);
 
