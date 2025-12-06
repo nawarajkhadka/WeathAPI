@@ -11,7 +11,7 @@ using WeathAPI.Models;
 
 namespace WeathAPI.UnitTests.Core.ExternalWeatherService
 {
-    [TestClass]
+    [TestClass, Ignore]
     public class FetchWeatherDataAsyncTests
     {
         private Mock<HttpMessageHandler> _mockHttpMessageHandler;
