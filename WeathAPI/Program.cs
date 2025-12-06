@@ -2,10 +2,10 @@ using WeathAPI.Contracts.Models;
 using WeathAPI.Core;
 using WeathAPI.Infra;
 using WeathAPI.Models;
+using WeathAPI.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Identity.Web;
 using Microsoft.OpenApi.Models;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +17,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("AzureAd"));
 
 builder.Services.AddAuthorization();
+
+// Add Resilience with Polly - This handles HttpClient registration with policies
+builder.Services.AddResilience(builder.Configuration);
 
 // Simple Swagger Configuration
 builder.Services.AddSwaggerGen(c =>
@@ -96,6 +99,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var configuration = builder.Configuration;
 
+// Configure application settings
 builder.Services.Configure<MongoDbOptions>(options =>
 {
     options.ConnectionString = Environment.GetEnvironmentVariable("MongoDB__ConnectionString")
@@ -118,16 +122,16 @@ builder.Services.Configure<OpenWeatherMapSettings>(options =>
     }
 });
 
-builder.Services.AddHttpClient<IExternalWeatherService, ExternalWeatherService>();
+// Register application services
+// Note: HttpClient for IExternalWeatherService is registered in AddResilience() with Polly policies
 builder.Services.AddScoped<IWeatherRepository, WeatherRepository>();
 builder.Services.AddScoped<IExternalWeatherService, ExternalWeatherService>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
-
-
-
 builder.Services.AddDatabaseInitializer();
 
 var app = builder.Build();
+
+// Configure HTTP request pipeline
 
 // Enable Swagger for all environments
 app.UseSwagger();
@@ -146,15 +150,28 @@ app.UseSwaggerUI(c =>
     c.OAuthScopeSeparator(" ");
 });
 
+// Redirect from default swagger route to our custom route
 app.MapGet("/swagger/index.html", () => Results.Redirect("/weathapi")).ExcludeFromDescription();
 
-app.MapControllers();
-
+// Apply middleware in correct order
 app.UseHttpsRedirection();
+
+// Apply resilience middleware early in the pipeline (rate limiting, timeouts)
+app.UseResilience();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow })).ExcludeFromDescription();
+// Map API controllers
+app.MapControllers();
+
+// Health check endpoint
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
+    timestamp = DateTime.UtcNow,
+    environment = app.Environment.EnvironmentName
+})).ExcludeFromDescription();
 
 app.Run();
 
